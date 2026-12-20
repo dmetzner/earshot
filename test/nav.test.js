@@ -66,6 +66,7 @@ test('permissionAllowed denies a sub-frame launching an OS protocol handler, kee
   const { permissionAllowed } = require('../nav');
   assert.strictEqual(permissionAllowed('openExternal'), false);
   assert.strictEqual(permissionAllowed('geolocation'), false);
+  assert.strictEqual(permissionAllowed('geolocation-approximate'), false);
   for (const p of [
     'media',
     'notifications',
