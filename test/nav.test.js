@@ -61,3 +61,26 @@ test('isMeetingUrl: only real Meet rooms', () => {
   assert.ok(!isMeetingUrl('https://meet.google.com.evil.com/abc-defg-hij'));
   assert.ok(!isMeetingUrl('not a url'));
 });
+
+test('permissionAllowed denies a sub-frame launching an OS protocol handler, keeps calls working', () => {
+  const { permissionAllowed } = require('../nav');
+  assert.strictEqual(permissionAllowed('openExternal'), false);
+  assert.strictEqual(permissionAllowed('geolocation'), false);
+  for (const p of [
+    'media',
+    'notifications',
+    'clipboard-sanitized-write',
+    'fullscreen',
+    'display-capture',
+  ])
+    assert.strictEqual(permissionAllowed(p), true, p);
+  // main.js needs Electron, so check the wiring in its source.
+  const main = require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '..', 'main.js'),
+    'utf8',
+  );
+  assert.match(
+    main,
+    /setPermissionRequestHandler\([^)]*\) =>\s*cb\(permissionAllowed\(permission\)\)/,
+  );
+});
