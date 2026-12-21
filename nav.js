@@ -88,11 +88,20 @@ function isMeetingUrl(url) {
   }
 }
 
+// Permissions a chat page never needs. Without a handler Electron GRANTS every request.
+// `openExternal` is the one that matters: an iframe (or any sub-frame) navigating to a
+// custom scheme — ms-msdt:, search-ms:, file:, smb: — asks for it, and the will-navigate
+// gate in main.js only ever sees the main frame. Granted, the OS launches that handler.
+// Chromium asks for coarse location under its own name, so deny both spellings.
+const DENIED_PERMISSIONS = new Set(['openExternal', 'geolocation', 'geolocation-approximate']);
+const permissionAllowed = (permission) => !DENIED_PERMISSIONS.has(permission);
+
 module.exports = {
   baseDomain,
   classifyNav,
   classifyPopup,
   isLoginHost,
   isMeetingUrl,
+  permissionAllowed,
   redirectTarget,
 };

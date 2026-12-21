@@ -14,7 +14,14 @@ const {
   desktopCapturer,
 } = require('electron');
 const path = require('node:path');
-const { baseDomain, classifyNav, classifyPopup, isMeetingUrl, redirectTarget } = require('./nav');
+const {
+  baseDomain,
+  classifyNav,
+  classifyPopup,
+  isMeetingUrl,
+  permissionAllowed,
+  redirectTarget,
+} = require('./nav');
 const fs = require('node:fs');
 
 // The real engine version and OS: Google's sign-in also reads navigator.userAgentData and
@@ -965,6 +972,11 @@ function createServiceView(s) {
     else Object.assign(h, CLIENT_HINTS);
     cb({ requestHeaders: h });
   });
+  // Set on every (recycled or meeting) view of a session; each call installs the same handler. Policy: nav.js.
+  // Denies pages launching desktop apps themselves (zoommtg:, msteams:, sub-frame mailto:); links still open via openExternalSafe.
+  wc.session.setPermissionRequestHandler((_wc, permission, cb) =>
+    cb(permissionAllowed(permission)),
+  );
   // navigator.userAgent follows the page: Firefox on the sign-in page, Chrome everywhere else.
   wc.on('did-start-navigation', (d) => {
     if (d.isMainFrame) wc.setUserAgent(isGoogleLogin(d.url) ? FIREFOX_UA : CHROME_UA);
