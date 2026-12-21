@@ -80,8 +80,5 @@ test('permissionAllowed denies a sub-frame launching an OS protocol handler, kee
     require('node:path').join(__dirname, '..', 'main.js'),
     'utf8',
   );
-  assert.match(
-    main,
-    /setPermissionRequestHandler[\s\S]{0,80}permissionAllowed/,
-  );
+  assert.match(main, /setPermissionRequestHandler[\s\S]{0,80}permissionAllowed/);
 });
