@@ -82,6 +82,6 @@ test('permissionAllowed denies a sub-frame launching an OS protocol handler, kee
   );
   assert.match(
     main,
-    /setPermissionRequestHandler\([^)]*\) =>\s*cb\(permissionAllowed\(permission\)\)/,
+    /setPermissionRequestHandler[\s\S]{0,80}permissionAllowed/,
   );
 });

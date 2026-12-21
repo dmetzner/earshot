@@ -972,7 +972,8 @@ function createServiceView(s) {
     else Object.assign(h, CLIENT_HINTS);
     cb({ requestHeaders: h });
   });
-  // Re-set on every (recycled or meeting) view of a session — idempotent. Policy: nav.js.
+  // Set on every (recycled or meeting) view of a session; each call installs the same handler. Policy: nav.js.
+  // Denies pages launching desktop apps themselves (zoommtg:, msteams:, sub-frame mailto:); links still open via openExternalSafe.
   wc.session.setPermissionRequestHandler((_wc, permission, cb) =>
     cb(permissionAllowed(permission)),
   );
